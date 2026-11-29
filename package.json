@@ -1,0 +1,22 @@
+{
+  "name": "wedding-venue-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run build:shared && npm run dev --workspace @venue/web",
+    "dev:api": "npm run build:shared && npm run start:dev --workspace @venue/api",
+    "start": "npm run prisma:deploy -w @venue/api && npm run prisma:seed -w @venue/api && npm run start:prod -w @venue/api",
+    "build": "npm run build:shared && npm run build --workspace @venue/web && npm run build --workspace @venue/api",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run prisma:migrate --workspace @venue/api",
+    "db:studio": "npm run prisma:studio --workspace @venue/api",
+    "build:shared": "npm run build --workspace @venue/shared"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  /*
+    The tests, compiled beside the sources into dist-test and run by Node's own
+    test runner: the API has no Jest, and the runner in the platform covers
+    what these need — a describe, an it, strict asserts. Decorators compile
+    exactly as they do for the build, so a service under test is the class
+    that ships.
+  */
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist-test",
+    "incremental": false,
+    "declaration": false,
+    "sourceMap": false,
+    "removeComments": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist", "dist-test"]
+}

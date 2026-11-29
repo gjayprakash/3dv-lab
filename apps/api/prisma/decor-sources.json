@@ -1,0 +1,888 @@
+{
+  "$comment": "Where each catalogue piece's mesh comes from. Poly Haven is CC0: no attribution required, recorded anyway so an audit is a file read. A slug absent here has no confirmed CC0 source and stays parametric \u2014 see TODO-assets.md.",
+  "sources": {
+    "aisle-floral-post": {
+      "source": "objaverse",
+      "assetId": "f7839b56dfdf48f5af95fd5053e5c7a3",
+      "objectPath": "glbs/000-012/f7839b56dfdf48f5af95fd5053e5c7a3.glb",
+      "name": "Yellow cheer",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "Solarhabitats"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/f7839b56dfdf48f5af95fd5053e5c7a3",
+      "resolution": "glb",
+      "notes": "Yellow blooms in a vase.",
+      "looseFit": true
+    },
+    "antique-door-panel": {
+      "source": "polyhaven",
+      "assetId": "large_castle_door",
+      "name": "Large Castle Door",
+      "license": "CC0-1.0",
+      "authors": [
+        "Tina"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/large_castle_door",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "armchair": {
+      "source": "polyhaven",
+      "assetId": "ArmChair_01",
+      "name": "Arm Chair 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/ArmChair_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "back-bar-shelf": {
+      "source": "polyhaven",
+      "assetId": "steel_frame_shelves_01",
+      "name": "Steel Frame Shelves 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/steel_frame_shelves_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "banana-tree-pair": {
+      "source": "objaverse",
+      "assetId": "c2511a90c6954d689d2b14ea39fef195",
+      "objectPath": "glbs/000-088/c2511a90c6954d689d2b14ea39fef195.glb",
+      "name": "Palm-1",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "attben"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/c2511a90c6954d689d2b14ea39fef195",
+      "resolution": "glb",
+      "notes": "A palm standing in for the banana trees that flank a mandap.",
+      "looseFit": true
+    },
+    "bar-stool": {
+      "source": "polyhaven",
+      "assetId": "bar_chair_round_01",
+      "name": "Bar Chair Round 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Dairon Sanchez"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/bar_chair_round_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "bolster-cushion-set": {
+      "source": "polyhaven",
+      "assetId": "throw_pillows_01",
+      "name": "Throw Pillows 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Serhii Khromov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/throw_pillows_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "brass-kalash-pair": {
+      "source": "polyhaven",
+      "assetId": "brass_pot_01",
+      "name": "Brass Pot 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/brass_pot_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "bud-vase-cluster": {
+      "source": "objaverse",
+      "assetId": "1f051fc353e746869844ca45412c850b",
+      "objectPath": "glbs/000-024/1f051fc353e746869844ca45412c850b.glb",
+      "name": "Single flower / Carnation * red",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "GardenBee"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/1f051fc353e746869844ca45412c850b",
+      "resolution": "glb",
+      "notes": "A carnation stem in a bottle \u2014 which is what a bud vase is.",
+      "looseFit": true
+    },
+    "cake-table": {
+      "source": "polyhaven",
+      "assetId": "round_wooden_table_02",
+      "name": "Round Wooden Table 02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/round_wooden_table_02",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "candelabra": {
+      "source": "polyhaven",
+      "assetId": "brass_candleholders",
+      "name": "Brass Candleholders",
+      "license": "CC0-1.0",
+      "authors": [
+        "Tina"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/brass_candleholders",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "centerpiece": {
+      "source": "objaverse",
+      "assetId": "6a1c3ed6920a4c1a81d1a995f62fc11b",
+      "objectPath": "glbs/000-036/6a1c3ed6920a4c1a81d1a995f62fc11b.glb",
+      "name": "Wildflower bouquet",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "Irina.Tuchna"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/6a1c3ed6920a4c1a81d1a995f62fc11b",
+      "resolution": "glb",
+      "notes": "A wildflower bouquet \u2014 the piece that sits on every dining table, and it was a gold cone with balls.",
+      "looseFit": true
+    },
+    "chai-cart": {
+      "source": "polyhaven",
+      "assetId": "CoffeeCart_01",
+      "name": "Coffee Cart 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Joe Seabuhr"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/CoffeeCart_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "champagne-tower": {
+      "source": "polyhaven",
+      "assetId": "brass_goblets",
+      "name": "Brass Goblets",
+      "license": "CC0-1.0",
+      "authors": [
+        "Tina"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/brass_goblets",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "chandelier": {
+      "source": "polyhaven",
+      "assetId": "Chandelier_01",
+      "name": "Chandelier 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/Chandelier_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "chiavari-chair": {
+      "source": "polyhaven",
+      "assetId": "painted_wooden_chair_02",
+      "name": "Painted Wooden Chair 02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_chair_02",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "cocktail-table": {
+      "source": "polyhaven",
+      "assetId": "side_table_tall_01",
+      "name": "Side Table Tall 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/side_table_tall_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "coconut-frond-swag": {
+      "source": "objaverse",
+      "assetId": "695e4b177a884b318e21c084f66c3a6c",
+      "objectPath": "glbs/000-082/695e4b177a884b318e21c084f66c3a6c.glb",
+      "name": "low poly Ivy",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "spicybamer"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/695e4b177a884b318e21c084f66c3a6c",
+      "resolution": "glb",
+      "notes": "Trailing greenery.",
+      "tile": {
+        "shape": "swag",
+        "bloom": 0.35,
+        "density": 0.8
+      }
+    },
+    "coffee-table": {
+      "source": "polyhaven",
+      "assetId": "CoffeeTable_01",
+      "name": "Coffee Table 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Fernando Quinn"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/CoffeeTable_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "cross-back-chair": {
+      "source": "polyhaven",
+      "assetId": "gallinera_chair",
+      "name": "Gallinera Chair",
+      "license": "CC0-1.0",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/gallinera_chair",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "crystal-chandelier-grand": {
+      "source": "polyhaven",
+      "assetId": "Chandelier_03",
+      "name": "Chandelier 03",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/Chandelier_03",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "dessert-wall": {
+      "source": "polyhaven",
+      "assetId": "wooden_display_shelves_01",
+      "name": "Wooden Display Shelves 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/wooden_display_shelves_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "dhol-drum": {
+      "source": "polyhaven",
+      "assetId": "barrel_03",
+      "name": "Barrel 03",
+      "license": "CC0-1.0",
+      "authors": [
+        "Serhii Khromov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/barrel_03",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "dining-table": {
+      "source": "polyhaven",
+      "assetId": "dining_table",
+      "name": "Dining Table",
+      "license": "CC0-1.0",
+      "authors": [
+        "Aron \u0141yczek"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/dining_table",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "diwan-daybed": {
+      "source": "polyhaven",
+      "assetId": "vintage_day_bed",
+      "name": "Vintage Day Bed",
+      "license": "CC0-1.0",
+      "authors": [
+        "Aron \u0141yczek"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/vintage_day_bed",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "diya-row": {
+      "source": "polyhaven",
+      "assetId": "brass_diya_lantern",
+      "name": "Brass Diya Lantern",
+      "license": "CC0-1.0",
+      "authors": [
+        "Bhargav Kubal"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/brass_diya_lantern",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "elephant-statue": {
+      "source": "polyhaven",
+      "assetId": "carved_wooden_elephant",
+      "name": "Carved Wooden Elephant",
+      "license": "CC0-1.0",
+      "authors": [
+        "Greg Zaal"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/carved_wooden_elephant",
+      "resolution": "1k",
+      "notes": "A 110 mm carving scaled to a 1.2 m statue; the subject is right, the detail is a figurine's."
+    },
+    "entrance-gate": {
+      "source": "objaverse",
+      "assetId": "12768caa111f446b8796e70f9cc53a23",
+      "objectPath": "glbs/000-028/12768caa111f446b8796e70f9cc53a23.glb",
+      "name": "Stylized Lotus Flower",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "Kigha"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/12768caa111f446b8796e70f9cc53a23",
+      "resolution": "glb",
+      "notes": "A lotus-clad entrance arch.",
+      "tile": {
+        "shape": "arch",
+        "bloom": 0.32,
+        "density": 0.76
+      }
+    },
+    "floating-candle-bowl": {
+      "source": "polyhaven",
+      "assetId": "wooden_bowl_01",
+      "name": "Wooden Bowl 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Oliver Harries"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/wooden_bowl_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "floral-arch": {
+      "source": "objaverse",
+      "assetId": "362706d5511c4250bc419c6f5ef4f2ae",
+      "objectPath": "glbs/000-127/362706d5511c4250bc419c6f5ef4f2ae.glb",
+      "name": "Peony Scan",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "jeanniehuang"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/362706d5511c4250bc419c6f5ef4f2ae",
+      "resolution": "glb",
+      "notes": "Coral peonies over the arch.",
+      "tile": {
+        "shape": "arch",
+        "bloom": 0.28,
+        "density": 0.74
+      }
+    },
+    "floral-candelabra": {
+      "source": "polyhaven",
+      "assetId": "wooden_candlestick",
+      "name": "Wooden Candlestick",
+      "license": "CC0-1.0",
+      "authors": [
+        "Josh Dean"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/wooden_candlestick",
+      "resolution": "1k",
+      "notes": "A candlestick at candelabra height."
+    },
+    "floral-cloud": {
+      "source": "objaverse",
+      "assetId": "d56f6d6e4f7f4684ad7d8e445342161b",
+      "objectPath": "glbs/000-125/d56f6d6e4f7f4684ad7d8e445342161b.glb",
+      "name": "Flower - Daisy",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "LordRyden"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/d56f6d6e4f7f4684ad7d8e445342161b",
+      "resolution": "glb",
+      "notes": "A cloud of white blooms overhead.",
+      "tile": {
+        "shape": "wall",
+        "bloom": 0.26,
+        "density": 0.8
+      }
+    },
+    "flower-wall": {
+      "source": "objaverse",
+      "assetId": "7141040d03dd47be862414f1e4e23709",
+      "objectPath": "glbs/000-013/7141040d03dd47be862414f1e4e23709.glb",
+      "name": "Peony Scan",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "jeanniehuang"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/7141040d03dd47be862414f1e4e23709",
+      "resolution": "glb",
+      "notes": "Magenta peonies.",
+      "tile": {
+        "shape": "wall",
+        "bloom": 0.26,
+        "density": 0.8
+      }
+    },
+    "folding-chair": {
+      "source": "polyhaven",
+      "assetId": "painted_wooden_chair_01",
+      "name": "Painted Wooden Chair 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kuutti Siitonen"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_chair_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "foliage-hedge-panel": {
+      "source": "objaverse",
+      "assetId": "b64381d3ea9547b88581f98178800627",
+      "objectPath": "glbs/000-023/b64381d3ea9547b88581f98178800627.glb",
+      "name": "Bracken Fern Low Poly",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "Marcin.Kwiatkowski"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/b64381d3ea9547b88581f98178800627",
+      "resolution": "glb",
+      "notes": "Ferns across the panel.",
+      "tile": {
+        "shape": "wall",
+        "bloom": 0.4,
+        "density": 0.7
+      }
+    },
+    "garland-swag": {
+      "source": "objaverse",
+      "assetId": "362706d5511c4250bc419c6f5ef4f2ae",
+      "objectPath": "glbs/000-127/362706d5511c4250bc419c6f5ef4f2ae.glb",
+      "name": "Peony Scan",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "jeanniehuang"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/362706d5511c4250bc419c6f5ef4f2ae",
+      "resolution": "glb",
+      "notes": "A coral peony swag.",
+      "tile": {
+        "shape": "swag",
+        "bloom": 0.17,
+        "density": 0.88
+      }
+    },
+    "genda-phool-backdrop": {
+      "source": "objaverse",
+      "assetId": "12768caa111f446b8796e70f9cc53a23",
+      "objectPath": "glbs/000-028/12768caa111f446b8796e70f9cc53a23.glb",
+      "name": "Stylized Lotus Flower",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "Kigha"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/12768caa111f446b8796e70f9cc53a23",
+      "resolution": "glb",
+      "notes": "Lotus \u2014 the marigold assets are all clumps; this is at least a flower of the right part of the world.",
+      "tile": {
+        "shape": "wall",
+        "bloom": 0.24,
+        "density": 0.82
+      }
+    },
+    "gift-shagun-table": {
+      "source": "polyhaven",
+      "assetId": "small_wooden_table_01",
+      "name": "Small Wooden Table 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/small_wooden_table_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "hanging-floral-chandelier": {
+      "source": "polyhaven",
+      "assetId": "chinese_chandelier",
+      "name": "Chinese Chandelier",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/chinese_chandelier",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "hanging-lantern-cluster": {
+      "source": "polyhaven",
+      "assetId": "lantern_chandelier_01",
+      "name": "Lantern Chandelier 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/lantern_chandelier_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "havan-kund": {
+      "source": "polyhaven",
+      "assetId": "stone_fire_pit",
+      "name": "Stone Fire Pit",
+      "license": "CC0-1.0",
+      "authors": [
+        "Sebastian Platen"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/stone_fire_pit",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "jasmine-string-curtain": {
+      "source": "objaverse",
+      "assetId": "d56f6d6e4f7f4684ad7d8e445342161b",
+      "objectPath": "glbs/000-125/d56f6d6e4f7f4684ad7d8e445342161b.glb",
+      "name": "Flower - Daisy",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "LordRyden"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/d56f6d6e4f7f4684ad7d8e445342161b",
+      "resolution": "glb",
+      "notes": "Strings of small white flowers.",
+      "tile": {
+        "shape": "wall",
+        "bloom": 0.12,
+        "density": 0.95
+      }
+    },
+    "long-banquet-table": {
+      "source": "polyhaven",
+      "assetId": "painted_wooden_table",
+      "name": "Painted Wooden Table",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_table",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "lounge-sofa": {
+      "source": "polyhaven",
+      "assetId": "sofa_02",
+      "name": "Sofa 02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/sofa_02",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "marigold-garland": {
+      "source": "objaverse",
+      "assetId": "3b95e4e506c94f59933bb2629d315804",
+      "objectPath": "glbs/000-132/3b95e4e506c94f59933bb2629d315804.glb",
+      "name": "Quick Daisy Petals Test",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "michaelroe"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/3b95e4e506c94f59933bb2629d315804",
+      "resolution": "glb",
+      "notes": "White daisies, big enough to read on the rope.",
+      "tile": {
+        "shape": "swag",
+        "bloom": 0.26,
+        "density": 0.9
+      }
+    },
+    "mirror-screen": {
+      "source": "polyhaven",
+      "assetId": "ornate_mirror_01",
+      "name": "Ornate Mirror 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/ornate_mirror_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "moroccan-lantern": {
+      "source": "polyhaven",
+      "assetId": "Lantern_01",
+      "name": "Lantern 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rajil Jose Macatangay"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/Lantern_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "moss-runner": {
+      "source": "objaverse",
+      "assetId": "8346f89943bd48329b98629ddf510430",
+      "objectPath": "glbs/000-111/8346f89943bd48329b98629ddf510430.glb",
+      "name": "Bamboo",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "quem_Artur"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/8346f89943bd48329b98629ddf510430",
+      "resolution": "glb",
+      "notes": "A run of green down the table.",
+      "tile": {
+        "shape": "swag",
+        "bloom": 0.22,
+        "density": 0.9
+      }
+    },
+    "olive-tree-planter": {
+      "source": "polyhaven",
+      "assetId": "planter_pot_clay",
+      "name": "Planter Pot Clay",
+      "license": "CC0-1.0",
+      "authors": [
+        "Poly Haven"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/planter_pot_clay",
+      "resolution": "1k",
+      "notes": "A clay planter. The monstera that was here rendered as flat green slabs."
+    },
+    "pampas-arrangement": {
+      "source": "polyhaven",
+      "assetId": "dead_quiver_branch_01",
+      "name": "Dead Quiver Branch 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Greg Zaal",
+        "Jenelle van Heerden"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/dead_quiver_branch_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "pedestal-arrangement": {
+      "source": "objaverse",
+      "assetId": "01146261d288473f84208b818579e3c5",
+      "objectPath": "glbs/000-000/01146261d288473f84208b818579e3c5.glb",
+      "name": "3D Sketchbook 11- Daffodils in a Pot",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "e.shifflett"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/01146261d288473f84208b818579e3c5",
+      "resolution": "glb",
+      "notes": "Daffodils in a pot.",
+      "looseFit": true
+    },
+    "photo-booth-frame": {
+      "source": "polyhaven",
+      "assetId": "hanging_picture_frame_03",
+      "name": "Hanging Picture Frame 03",
+      "license": "CC0-1.0",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/hanging_picture_frame_03",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "pillar-candle-cluster": {
+      "source": "polyhaven",
+      "assetId": "brass_candleholders",
+      "name": "Brass Candleholders",
+      "license": "CC0-1.0",
+      "authors": [
+        "Tina"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/brass_candleholders",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "pooja-chowki": {
+      "source": "polyhaven",
+      "assetId": "chinese_tea_table",
+      "name": "Chinese Tea Table",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/chinese_tea_table",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "potted-palm": {
+      "source": "polyhaven",
+      "assetId": "potted_plant_01",
+      "name": "Potted Plant 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/potted_plant_01",
+      "resolution": "1k",
+      "notes": "96k triangles as published; decimated hard."
+    },
+    "pouffe-ottoman": {
+      "source": "polyhaven",
+      "assetId": "Ottoman_01",
+      "name": "Ottoman 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Caspian Fortune"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/Ottoman_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "round-table": {
+      "source": "polyhaven",
+      "assetId": "round_wooden_table_01",
+      "name": "Round Wooden Table 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Ulan Cabanilla"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/round_wooden_table_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "side-console": {
+      "source": "polyhaven",
+      "assetId": "ClassicConsole_01",
+      "name": "Classic Console 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/ClassicConsole_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "stage-backdrop": {
+      "source": "objaverse",
+      "assetId": "d56f6d6e4f7f4684ad7d8e445342161b",
+      "objectPath": "glbs/000-125/d56f6d6e4f7f4684ad7d8e445342161b.glb",
+      "name": "Flower - Daisy",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "LordRyden"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/d56f6d6e4f7f4684ad7d8e445342161b",
+      "resolution": "glb",
+      "notes": "A white backdrop.",
+      "tile": {
+        "shape": "wall",
+        "bloom": 0.22,
+        "density": 0.84
+      }
+    },
+    "sweetheart-table": {
+      "source": "polyhaven",
+      "assetId": "WoodenTable_01",
+      "name": "Wooden Table 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "Ethan Place"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/WoodenTable_01",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "throne-chair": {
+      "source": "polyhaven",
+      "assetId": "chinese_armchair",
+      "name": "Chinese Armchair",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/chinese_armchair",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "topiary-pair": {
+      "source": "objaverse",
+      "assetId": "b64381d3ea9547b88581f98178800627",
+      "objectPath": "glbs/000-023/b64381d3ea9547b88581f98178800627.glb",
+      "name": "Bracken Fern Low Poly",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "Marcin.Kwiatkowski"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/b64381d3ea9547b88581f98178800627",
+      "resolution": "glb",
+      "notes": "A fern rather than a second potted plant, for variety.",
+      "looseFit": true
+    },
+    "toran-door-garland": {
+      "source": "objaverse",
+      "assetId": "12768caa111f446b8796e70f9cc53a23",
+      "objectPath": "glbs/000-028/12768caa111f446b8796e70f9cc53a23.glb",
+      "name": "Stylized Lotus Flower",
+      "license": "CC-BY-4.0",
+      "authors": [
+        "Kigha"
+      ],
+      "sourceUrl": "https://sketchfab.com/3d-models/12768caa111f446b8796e70f9cc53a23",
+      "resolution": "glb",
+      "notes": "A lotus toran.",
+      "tile": {
+        "shape": "swag",
+        "bloom": 0.14,
+        "density": 0.88
+      }
+    },
+    "urli-bowl": {
+      "source": "polyhaven",
+      "assetId": "brass_pot_02",
+      "name": "Brass Pot 02",
+      "license": "CC0-1.0",
+      "authors": [
+        "Rico Cilliers"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/brass_pot_02",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "velvet-bench": {
+      "source": "polyhaven",
+      "assetId": "painted_wooden_bench",
+      "name": "Painted Wooden Bench",
+      "license": "CC0-1.0",
+      "authors": [
+        "Kirill Sannikov"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/painted_wooden_bench",
+      "resolution": "1k",
+      "notes": ""
+    },
+    "welcome-signage-easel": {
+      "source": "polyhaven",
+      "assetId": "standing_chalkboard_01",
+      "name": "Standing Chalkboard 01",
+      "license": "CC0-1.0",
+      "authors": [
+        "ParzivalCG"
+      ],
+      "sourceUrl": "https://polyhaven.com/a/standing_chalkboard_01",
+      "resolution": "1k",
+      "notes": ""
+    }
+  }
+}

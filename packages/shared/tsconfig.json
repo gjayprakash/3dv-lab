@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    /*
+      CommonJS output. The API is a CommonJS Nest build and would not be able to
+      require an ESM-only package; Vite consumes CJS in the web app without
+      trouble, so one build serves both and avoids a dual-package setup for what
+      is almost entirely type declarations.
+    */
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

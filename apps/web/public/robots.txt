@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /$
+Allow: /login
+Allow: /signup
+# Shared looks. Fetchable so a chat app can draw its card; the page asks not to be indexed.
+Allow: /s/
+Disallow: /projects
+Disallow: /plans
+Disallow: /themes
+Disallow: /moodboards
+Disallow: /visualise
+Disallow: /objects
+Disallow: /usage
+Disallow: /api/
+
+Sitemap: https://3d-floorplan-builder.vercel.app/sitemap.xml

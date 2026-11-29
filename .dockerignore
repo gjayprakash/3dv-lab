@@ -1,0 +1,13 @@
+# Kept out of the API image's build context. The Dockerfile copies only the
+# workspaces it needs, but the context is uploaded whole, and the web app's
+# models and the git history are most of the repository.
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+.git
+.claude
+apps/web/public
+apps/web/src
+apps/web/index.html
+*.md

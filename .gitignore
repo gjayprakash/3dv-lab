@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-test
+dist-seed
+build
+.DS_Store
+*.local
+*.tsbuildinfo
+
+# Local secrets. .env.example is committed as the template.
+.env
+.env.*
+!.env.example
+
+# Postgres data lives in a Docker volume, but guard against bind mounts.
+.pgdata
+.vercel

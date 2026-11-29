@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "declaration": true,
+    "removeComments": true,
+    /* Nest's DI reads constructor parameter types at runtime from this metadata. */
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2023",
+    "sourceMap": true,
+    "outDir": "./dist",
+    /* Pinned so `node dist/main` stays true: an import that reaches outside src is a build error, not a silent move of main.js to dist/src. */
+    "rootDir": "./src",
+    "baseUrl": "./",
+    "incremental": true,
+    /* Inside dist, so that deleting the output directory also resets the incremental state — otherwise a stale one answers "nothing to emit" for a dist that is no longer there. */
+    "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
+    "skipLibCheck": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "forceConsistentCasingInFileNames": true,
+    /* Nest resolves optional peer deps lazily; without this, unused ones error. */
+    "strictNullChecks": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true
+  },
+  "include": ["src"],
+  /* Tests are compiled by tsconfig.test.json and run with node --test; they never ship in dist. */
+  "exclude": ["node_modules", "dist", "dist-test", "src/**/__tests__/**"]
+}

@@ -1,0 +1,17 @@
+{
+  /*
+    The seed is compiled beside the build: `prisma db seed` runs plain Node, and
+    the seed imports the storage service from src, so it is compiled from the
+    package root into dist-seed with the same options as the app.
+  */
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "./dist-seed",
+    "incremental": false,
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": ["prisma/seed.ts"],
+  "exclude": ["node_modules", "dist", "dist-test", "dist-seed", "src/**/__tests__/**"]
+}

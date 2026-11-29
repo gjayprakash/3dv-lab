@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#12161c" />
+
+    <title>Wedding Venue Studio — see the wedding before it happens</title>
+    <meta
+      name="description"
+      content="Upload a photo of your venue and the couple's mood board. Get it back dressed in their style, with a walkthrough video and a 3D plan of the same event."
+    />
+    <link rel="canonical" href="https://3d-floorplan-builder.vercel.app/" />
+
+    <!-- The hero's two photographs are the page's largest paint, and the
+         compare slider asks for these exact files. Preloading them means the
+         first screen is a dressed venue rather than an empty frame. -->
+    <link rel="preload" as="image" href="/landing/lawn-maroon-480.jpg" media="(max-width: 479px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/landing/lawn-bare-480.jpg" media="(max-width: 479px)" />
+    <link rel="preload" as="image" href="/landing/lawn-maroon-800.jpg" media="(min-width: 480px) and (max-width: 869px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/landing/lawn-bare-800.jpg" media="(min-width: 480px) and (max-width: 869px)" />
+    <link rel="preload" as="image" href="/landing/lawn-maroon-1200.jpg" media="(min-width: 870px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/landing/lawn-bare-1200.jpg" media="(min-width: 870px)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wedding Venue Studio" />
+    <meta property="og:title" content="See the wedding before it happens" />
+    <meta
+      property="og:description"
+      content="Upload a photo of your venue and the couple's mood board. Get it back dressed in their style, with a walkthrough video and a 3D plan of the same event."
+    />
+    <meta property="og:url" content="https://3d-floorplan-builder.vercel.app/" />
+    <meta property="og:image" content="https://3d-floorplan-builder.vercel.app/landing/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A bare lawn venue on the left, the same lawn dressed for a wedding reception on the right." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="See the wedding before it happens" />
+    <meta
+      name="twitter:description"
+      content="Upload a photo of your venue and the couple's mood board. Get it back dressed in their style."
+    />
+    <meta name="twitter:image" content="https://3d-floorplan-builder.vercel.app/landing/og.jpg" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

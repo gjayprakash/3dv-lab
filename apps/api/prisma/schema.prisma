@@ -1,0 +1,895 @@
+// Prisma schema for Wedding Venue Studio.
+//
+// A user owns projects plus two reusable libraries: floor plans and mood
+// boards. A project's entire scene — walls, surface colours, decor, the mood
+// board it references — is one JSONB document rather than a graph of tables,
+// because it is only ever read and written as a whole. See `SceneDocument` in
+// @venue/shared.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(uuid()) @db.Uuid
+  email          String   @unique
+  /// bcrypt hash. Never selected into anything that reaches the client.
+  password       String
+  name           String
+  /// Guided tours seen — finished or skipped — by id (`TourId`). On the user so
+  /// a tour runs once per account, not once per browser.
+  toursCompleted String[] @default([])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  projects          Project[]
+  moodBoards        MoodBoard[]
+  floorPlans        FloorPlan[]
+  decorPresets      DecorPreset[]
+  decorItems        DecorItem[]
+  moodBoardScans    MoodBoardScan[]
+  /// Venue photos this user has had dressed.
+  visualisations    Visualisation[]
+  visualiseCanvases VisualiseCanvas[]
+  visualiseFolders  VisualiseFolder[]
+  visualiseShares   VisualiseShare[]
+  visualiseVideos   VisualiseVideo[]
+  aiUsageEvents     AiUsageEvent[]
+  aiUsageDaily      AiUsageDaily[]
+
+  @@map("users")
+}
+
+/// A reusable building outline owned by a user, not by a project.
+///
+/// Stores the *parsed* walls rather than re-deriving them: pulling vector paths
+/// out of a PDF is the expensive step, and a project that reuses a plan should
+/// not pay it again.
+model FloorPlan {
+  id       String @id @default(uuid()) @db.Uuid
+  name     String
+  fileName String
+
+  /// WallPath[] — the extruded geometry, in plan space at `fitSize` metres.
+  wallPaths Json
+
+  /// Line drawing of those walls as a PNG in object storage, for picker
+  /// grids. Drawn from the geometry rather than the PDF page, so the card
+  /// shows what will actually be built — a drawing that parsed to nothing
+  /// looks empty here. The key is what deletes it with the row.
+  thumbnailUrl String
+  thumbnailKey String
+
+  /// Metres across the plan's longest side when it was parsed. A project can
+  /// rescale its own copy; this is the figure the stored points are at.
+  fitSize Float
+
+  /// Denormalised so the library grid renders without loading every geometry.
+  wallCount Int   @default(0)
+  width     Float @default(0)
+  depth     Float @default(0)
+
+  pageCount Int @default(1)
+
+  /// The walls as the parser read them, kept only when `wallPaths` were
+  /// cleaned by the model, so the original can be restored exactly.
+  sourceWallPaths Json?
+  cleanedWithAi   Boolean @default(false)
+
+  /// The uploaded PDF in object storage, so the original drawing can still be
+  /// read: `fileUrl` is where the browser reads it, `fileKey` what deletes it.
+  /// Nullable for symmetry with MoodBoard, where boards predate archiving.
+  fileSize Int?
+  fileUrl  String?
+  fileKey  String?
+
+  ownerId String @db.Uuid
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, createdAt])
+  @@map("floor_plans")
+}
+
+/// A reusable palette source owned by a user, not by a project.
+model MoodBoard {
+  id       String @id @default(uuid()) @db.Uuid
+  name     String
+  fileName String
+
+  /// Swatch[] — the extracted palette.
+  swatches Json
+
+  /// Full-resolution page 1 as a JPEG in object storage; the wall/floor
+  /// texture source and the picture the stylist model sees.
+  previewUrl   String
+  previewKey   String
+  /// Downscaled JPEG for picker grids, stored the same way.
+  thumbnailUrl String
+  thumbnailKey String
+
+  pageCount Int @default(1)
+
+  /// The uploaded PDF in object storage, so the whole document can be read
+  /// back — a mood board is often dozens of pages, and the preview only ever
+  /// renders page 1. Nullable because boards uploaded before archiving existed
+  /// have no file.
+  fileSize Int?
+  fileUrl  String?
+  fileKey  String?
+
+  ownerId String @db.Uuid
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  /// Dressings the stylist designed from this board; they go with it.
+  presets        DecorPreset[]
+  /// Every pass the scanner has made over this board's pages.
+  scans          MoodBoardScan[]
+  /// Venue photos dressed in this board's style.
+  visualisations Visualisation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, createdAt])
+  @@map("mood_boards")
+}
+
+/// How far a scan of a board's pages has got. The client polls it, so the
+/// steps are the ones worth reporting rather than every internal phase.
+enum ScanStatus {
+  pending
+  rendering
+  detecting
+  segmenting
+  ready
+  failed
+}
+
+/// A detected object's journey from "seen on a page" to "a piece you can place".
+/// Only the first two are reachable in this phase; the rest are where 3D
+/// generation will take it.
+/// Whether a board's page showed a piece on its own or installed in a scene.
+enum PageKind {
+  item
+  scene
+}
+
+enum ObjectStatus {
+  detected
+  queued
+  generating
+  ready
+  failed
+}
+
+/// Where a catalogue piece came from: shipped with the product, uploaded by
+/// its owner, or generated from something seen on a mood board.
+enum DecorSource {
+  system
+  upload
+  generated
+}
+
+/// One pass of the scanner over a board.
+///
+/// A row per attempt rather than fields on the board, because a rescan is a
+/// new attempt with its own cost and its own failures, and the last one's
+/// objects should stay visible until the new one has something to replace
+/// them with.
+model MoodBoardScan {
+  id          String    @id @default(uuid()) @db.Uuid
+  moodBoardId String    @db.Uuid
+  moodBoard   MoodBoard @relation(fields: [moodBoardId], references: [id], onDelete: Cascade)
+  ownerId     String    @db.Uuid
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  status       ScanStatus @default(pending)
+  /// Progress the client can show: how many pages have been through detection.
+  pagesScanned Int        @default(0)
+  objectCount  Int        @default(0)
+  /// What the pass cost in model calls, summed as they settle.
+  costUsd      Decimal    @default(0) @db.Decimal(14, 8)
+  /// Why it failed, when it did; null on every other status.
+  error        String?
+
+  objects MoodBoardObject[]
+
+  createdAt   DateTime  @default(now())
+  /// Moved on as the pass makes progress, so a worker that died can be told
+  /// from one that is merely slow.
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  @@index([moodBoardId, createdAt])
+  @@map("mood_board_scans")
+}
+
+/// One object the scanner found on a page, cut out and kept as a candidate.
+///
+/// Nothing here is matched against the decor catalogue: two chairs on two
+/// boards are two candidates, because the point is what *this* board shows.
+model MoodBoardObject {
+  id          String        @id @default(uuid()) @db.Uuid
+  scanId      String        @db.Uuid
+  scan        MoodBoardScan @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  /// Denormalised from the scan so the board's objects are one query.
+  moodBoardId String        @db.Uuid
+  ownerId     String        @db.Uuid
+
+  page       Int
+  label      String
+  category   DecorCategory
+  mount      MountSurface
+  /// The model's own 0..1 confidence in what it read the page as.
+  confidence Float
+  /// Whether the page showed the piece alone or installed. Only an `item` is a
+  /// candidate to become a catalogue piece on its own.
+  kind       PageKind      @default(scene)
+  /// Material, finish or dimensions the page stated. Null when it stated none.
+  note       String?
+
+  /// [width, depth, height] in metres, the model's real-world estimate. This is
+  /// what gives a generated mesh a believable scale later.
+  estimatedSize Json
+  colors        String[] @default([])
+
+  /// The page's own artwork, lifted from the PDF rather than cut out of it.
+  /// What the grid shows, and what 3D generation will start from.
+  imageUrl String
+  imageKey String
+  /// The image's pixel size, so the grid can lay out before it loads.
+  width    Int
+  height   Int
+
+  status      ObjectStatus @default(detected)
+  /// The catalogue piece generated from this object, once there is one.
+  decorItemId String?      @db.Uuid
+
+  createdAt DateTime @default(now())
+
+  @@index([moodBoardId, status])
+  @@index([scanId])
+  @@map("mood_board_objects")
+}
+
+/// A dressing the stylist designed from a mood board, saved so it can be
+/// applied to any floor plan again without another model call.
+///
+/// The plan is zones and colours, never coordinates — the client expands it
+/// against whatever walls are loaded — so one preset dresses any room, and the
+/// model is paid once per preset rather than once per project.
+model DecorPreset {
+  id      String @id @default(uuid()) @db.Uuid
+  name    String
+  tagline String
+  /// DecorateLayout the dressing was designed for; a refinement keeps it.
+  layout  String
+  /// DecorationPlan: surfaces, focal wall, zones.
+  plan    Json
+
+  moodBoardId String    @db.Uuid
+  moodBoard   MoodBoard @relation(fields: [moodBoardId], references: [id], onDelete: Cascade)
+
+  ownerId String @db.Uuid
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  /// The list query is "this user's presets for this board, newest first".
+  @@index([ownerId, moodBoardId, createdAt])
+  @@map("decor_presets")
+}
+
+// ---------------------------------------------------------------- decor --
+//
+// The object catalogue. The defaults every account sees are rows with no
+// owner, seeded by `prisma db seed` under the slug ids the studio has always
+// used, so a scene saved before the catalogue moved here still names the
+// same pieces. A user's uploads carry their owner. Nothing is ever deleted:
+// an item is archived, and stays resolvable by id for the scenes that placed
+// it.
+
+enum DecorCategory {
+  seating
+  tables
+  structures
+  florals
+  greenery
+  drapery
+  lighting
+  flooring
+  stations
+  props
+  other
+}
+
+enum MountSurface {
+  floor
+  wall
+  ceiling
+}
+
+model DecorItem {
+  /// A slug for the seeded defaults, a UUID for uploads. No default on purpose:
+  /// the service decides, and the seed must be able to name its own ids.
+  id          String        @id
+  name        String
+  /// One line on what the piece is and where it belongs, for the stylist to
+  /// choose from. A name and a category cannot carry that a mandap needs a
+  /// clear span or that a bar stool never stands at a dining table.
+  description String?
+  category    DecorCategory
+  mount       MountSurface
+
+  /// `[width, depth]` in metres.
+  footprint  Json
+  /// Metres, as placed.
+  height     Float
+  /// "round" collides as a circle; null is rectangular.
+  shape      String?
+  emitsLight Boolean @default(false)
+  /// Kept out of automatic decoration; still placeable by hand. See `manualOnly`.
+  manualOnly Boolean @default(false)
+
+  /// Where a bundled mesh came from, so the studio can credit it.
+  ///
+  /// Written by the seed from `decor-attribution.json`. Nineteen of the
+  /// bundled meshes are CC-BY-4.0, which permits commercial use and
+  /// redistribution on condition the author is named somewhere the user can
+  /// see — so the credit travels with the item rather than sitting in a file
+  /// on the server. Null for an upload and for a parametric piece.
+  creditLicense String?
+  creditAuthors String[] @default([])
+  creditUrl     String?
+  keywords      String[] @default([])
+
+  /// DecorSlotDefinition[]: the three colour slots and their defaults.
+  slots     Json
+  /// Model node name -> slot id, for a GLB whose meshes are to be recoloured.
+  nodeSlots Json?
+  /// DecorPrimitiveKind for a default; null for an upload, which has no stand-in.
+  primitive String?
+
+  /// The GLB in object storage. Defaults live under `decor/system/<slug>.glb`.
+  modelUrl  String?
+  modelKey  String?
+  modelSize Int?
+  /// Multiplies the model so its native size matches `footprint` × `height`.
+  baseScale Float   @default(1)
+
+  thumbnailUrl String?
+  thumbnailKey String?
+
+  /// Null for the defaults everyone sees.
+  ownerId String? @db.Uuid
+  owner   User?   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  /// Where the piece came from, and what it was made from. A generated piece
+  /// keeps its lineage so a board can show what it produced and so a
+  /// regeneration replaces rather than duplicates.
+  source            DecorSource  @default(system)
+  sourceMoodBoardId String?      @db.Uuid
+  sourceObjectId    String?      @db.Uuid
+  /// False for a piece whose colours are part of its identity — a generated
+  /// mesh carries its own texture, and repainting it by slot would ruin it.
+  recolourable      Boolean      @default(true)
+  /// Only ever `ready` in this phase; generation moves a piece through the rest.
+  status            ObjectStatus @default(ready)
+
+  /// Set instead of deleting: scenes keep the id, and `GET /decor/:id` keeps answering.
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([ownerId, archivedAt, createdAt])
+  @@index([ownerId, sourceMoodBoardId])
+  @@map("decor_items")
+}
+
+model Project {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+
+  /// The full SceneDocument. Versioned inside the payload so the shape can
+  /// evolve without a migration per change.
+  scene Json
+
+  /// Denormalised so the projects list renders without loading every scene.
+  wallCount  Int @default(0)
+  decorCount Int @default(0)
+
+  /// What the stylist and the drafter have cost on this project so far, kept
+  /// on the row so the projects list can show it without touching the usage
+  /// tables. Estimated at call time, corrected when Mesh confirms the charge.
+  aiCostUsd  Decimal @default(0) @db.Decimal(14, 8)
+  aiRequests Int     @default(0)
+
+  /// What the model said about this plan's rooms, for the tour.
+  ///
+  /// Kept on the project and keyed by a hash of the geometry it describes, so
+  /// a plan nobody has changed is answered without a network call — the
+  /// download path must never wait on one.
+  /// Named for what it is now that the presets and the stylist read it too;
+  /// the columns keep the tour's old names, so no data moves.
+  venueAnalysis     Json?   @map("tourSemantics")
+  venueAnalysisHash String? @map("tourSemanticsHash")
+
+  ownerId String @db.Uuid
+  /// Deleting a user removes their projects; there is no shared ownership.
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  aiUsageEvents AiUsageEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// The list query is always "this user's projects, newest edit first".
+  @@index([ownerId, updatedAt])
+  @@map("projects")
+}
+
+// ------------------------------------------------------------- AI usage --
+//
+// Every call the API makes to the model gateway is one row here, written
+// before the request leaves and finished when it returns — or fails, or never
+// returns. Prompts and completions are never stored: the row is about what a
+// call cost, not what it said. Money is Decimal, because a bill that drifts by
+// a float's rounding is a bill nobody can reconcile.
+
+enum VisualisationStatus {
+  pending
+  briefing
+  rendering
+  ready
+  failed
+}
+
+/// The cleaning job on a canvas: one image through the renderer with the
+/// fixed stripping instruction. `idle` is a canvas nobody has asked to clean.
+enum CleanStatus {
+  idle
+  pending
+  running
+  ready
+  failed
+}
+
+/// One attempt at dressing one venue photo. Never overwritten: a regenerate or
+/// a rebrief is a new row that copies the inputs, so the history is every
+/// look ever made for that venue.
+/// One venue photo. A canvas is what the Visualise screen opens on; every
+/// theme applied to it is a run beneath it, so the photo is stored once and a
+/// theme already rendered is found rather than paid for again.
+/// A folder of venues in Visualise: one wedding's worth of functions.
+///
+/// Visualise's own, and deliberately not the studio's `Project`, which carries
+/// a scene document, its walls and its decor. Naming it `VisualiseFolder`
+/// rather than `Wedding` leaves the domain word free: every model in this
+/// schema is wedding-related, and one of them should not claim the noun for a
+/// concept only one feature uses. The *name* of a row is the wedding.
+model VisualiseFolder {
+  id      String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  name String
+
+  /// A line or two under the name: who is marrying whom, and when.
+  description String?
+
+  /// The wedding's face, chosen when it was created. Null falls back to the
+  /// newest venue's photo, so a wedding with venues is never a blank card.
+  coverUrl String?
+  coverKey String?
+
+  canvases VisualiseCanvas[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// Archived, never deleted — and archiving touches no venue. A canvas whose
+  /// folder is archived simply stops matching a live folder and reads as
+  /// Unfiled, so restoring the folder restores its venues.
+  archivedAt DateTime?
+
+  @@index([ownerId, name])
+  @@map("visualise_folders")
+}
+
+model VisualiseCanvas {
+  id      String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  shares VisualiseShare[]
+
+  name String
+
+  /// Whether `name` is still the one the server derived from the event
+  /// function, and may therefore follow it when the function changes. Any name
+  /// a person types clears this for good. Rows that predate folders are
+  /// backfilled false, so changing an old canvas's function never renames it
+  /// out from under a name someone chose.
+  nameAuto Boolean @default(true)
+
+  /// The folder this venue is filed under; null is Unfiled, which is where
+  /// every canvas made before folders existed stays.
+  folderId String?          @db.Uuid
+  folder   VisualiseFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+
+  /// The photo, as stored — HEIC converted, oversize downscaled.
+  venueUrl    String
+  venueKey    String
+  venueWidth  Int
+  venueHeight Int
+
+  /// Remembered per canvas: the answers the last run was generated with,
+  /// so the next theme is dressed for the same evening without asking again.
+  eventFunction String
+  areaKind      String
+
+  /// Where the look comes from — a theme from the rail or the one reference
+  /// photo below — remembered so reopening shows what was used. A string
+  /// checked against the shared union, like the function and area.
+  source       String  @default("moodboard")
+  referenceUrl String?
+  referenceKey String?
+
+  /// The bare room, with the existing decoration stripped by the renderer.
+  /// A second image beside the upload, never in its place.
+  cleanedUrl   String?
+  cleanedKey   String?
+  cleanStatus  CleanStatus @default(idle)
+  cleanError   String?
+  cleanCostUsd Decimal     @default(0) @db.Decimal(14, 8)
+  /// Which photo renders start from: "original" or "cleaned".
+  baseImage    String      @default("original")
+
+  runs   Visualisation[]
+  videos VisualiseVideo[]
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  /// Archived, not deleted: the files stay until a sweep, like everything else.
+  archivedAt DateTime?
+
+  @@index([ownerId, updatedAt])
+  @@index([folderId, updatedAt])
+  @@map("visualise_canvases")
+}
+
+model Visualisation {
+  id      String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  /// The photo this run dresses lives on the canvas.
+  canvasId String          @db.Uuid
+  canvas   VisualiseCanvas @relation(fields: [canvasId], references: [id], onDelete: Cascade)
+
+  /// A style reference photo, when one was given as well as a theme.
+  referenceUrl String?
+  referenceKey String?
+  /// The theme: exactly one of a board from the library or a house preset's slug.
+  moodBoardId  String?    @db.Uuid
+  moodBoard    MoodBoard? @relation(fields: [moodBoardId], references: [id], onDelete: SetNull)
+  presetId     String?
+
+  /// Validated against the shared enums in the DTO; strings here so a new
+  /// function is a shared-type change, not a migration.
+  eventFunction String
+  areaKind      String
+  notes         String?
+
+  /// DesignBrief, once the stylist has answered. Kept on a failed render so a
+  /// regenerate does not pay for the brief again.
+  brief     Json?
+  status    VisualisationStatus @default(pending)
+  /// Why it failed, when it did; null on every other status.
+  error     String?
+  /// What the run cost in model calls, summed as they settle.
+  costUsd   Decimal             @default(0) @db.Decimal(14, 8)
+  /// How many looks this run was asked for.
+  requested Int                 @default(4)
+  /// Set by "Try again" on one look: the worker renders that output alone
+  /// once more, keeps the better attempt, and clears this.
+  retryOutputId String? @db.Uuid
+
+  outputs VisualisationOutput[]
+
+  createdAt   DateTime  @default(now())
+  /// Moved on as stages progress, so a worker that died can be told from one
+  /// that is merely slow.
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+  /// Archived, not deleted: the files stay until a sweep, like everything else.
+  archivedAt  DateTime?
+
+  @@index([ownerId, createdAt])
+  @@index([canvasId, createdAt])
+  @@map("visualisations")
+}
+
+/// One look, handed out as a link anybody can open.
+///
+/// The token is the whole of the secret, so it is long and random rather than
+/// the output's own id: a share is a deliberate act, and an id that leaks
+/// through a URL elsewhere must not become a public page by accident.
+///
+/// A link, once handed out, stays out. There is no screen for managing these
+/// and nothing writes `revokedAt` any more: the product decided that sharing
+/// a look is a one-way act, like sending a photograph.
+///
+/// The column stays because links turned off while there was a way to turn
+/// them off must remain off. Reads still filter on it. Dropping it would
+/// bring those links back to life, which is the one thing it exists to
+/// prevent.
+model VisualiseShare {
+  id      String @id @default(uuid()) @db.Uuid
+  token   String @unique
+  ownerId String @db.Uuid
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  canvasId String          @db.Uuid
+  canvas   VisualiseCanvas @relation(fields: [canvasId], references: [id], onDelete: Cascade)
+
+  /// What is being shared: exactly one of these, enforced by a check
+  /// constraint in the migration rather than left to the callers. Both
+  /// cascade, so a share cannot outlive the thing it points at.
+  outputId String?              @db.Uuid
+  output   VisualisationOutput? @relation(fields: [outputId], references: [id], onDelete: Cascade)
+
+  videoId String?         @db.Uuid
+  video   VisualiseVideo? @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+  /// Set only by the revoking that used to exist; see the note above.
+  revokedAt DateTime?
+
+  @@index([ownerId, createdAt])
+  @@index([canvasId])
+  @@map("visualise_shares")
+}
+
+model VisualisationOutput {
+  id              String        @id @default(uuid()) @db.Uuid
+  visualisationId String        @db.Uuid
+  visualisation   Visualisation @relation(fields: [visualisationId], references: [id], onDelete: Cascade)
+
+  url       String
+  key       String
+  /// The seed the provider used, when it says; enough to make this one again.
+  seed      Int?
+  width     Int
+  height    Int
+  /// The fidelity gate's verdict (a LookCheck); null for looks made before there was one.
+  check     Json?
+  /// 1, or 2 after the automatic retry, and up from there for "Try again".
+  attempt   Int      @default(1)
+
+  createdAt DateTime @default(now())
+
+  shares VisualiseShare[]
+
+  @@index([visualisationId])
+  @@map("visualisation_outputs")
+}
+
+/// How far a walkthrough has got. `checking` is the second model watching it.
+enum VisualiseVideoStatus {
+  queued
+  generating
+  checking
+  saving
+  ready
+  failed
+}
+
+/// A short film of one dressed look, moving through that same venue.
+model VisualiseVideo {
+  id      String @id @default(uuid()) @db.Uuid
+  ownerId String @db.Uuid
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  canvasId String          @db.Uuid
+  canvas   VisualiseCanvas @relation(fields: [canvasId], references: [id], onDelete: Cascade)
+
+  /// The dressed look the film starts from, and its first frame. Kept as a
+  /// plain id with the url beside it: the history outlives the run it came
+  /// from, and a film whose look was archived is still a film of that venue.
+  outputId  String? @db.Uuid
+  posterUrl String?
+
+  /// What the user typed, and what was actually sent once the guard rails,
+  /// the architecture to keep and the negative were added around it.
+  prompt      String
+  finalPrompt String?
+
+  durationSeconds Int
+  /// Validated against the model's own capabilities before anything is spent.
+  resolution      String
+  aspect          String
+  audio           Boolean @default(false)
+
+  provider String
+  model    String
+  /// The provider's own job id. A restart resumes polling this instead of
+  /// paying for the same film twice.
+  providerJobId String?
+  /// How many times it has been sent; the second is the automatic retry after a drift.
+  attempts      Int     @default(0)
+
+  /// The fidelity verdict: { verdict, score, notes, method }.
+  check Json?
+
+  status VisualiseVideoStatus @default(queued)
+  error  String?
+
+  url        String?
+  key        String?
+  bytes      Int?
+  width      Int?
+  height     Int?
+  durationMs Int?
+  costUsd    Decimal @default(0) @db.Decimal(14, 8)
+
+  createdAt   DateTime  @default(now())
+  /// Heartbeat: moved on every poll, so a job whose process died can be told
+  /// from one that is merely slow.
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+  archivedAt  DateTime?
+
+  shares VisualiseShare[]
+
+  @@index([ownerId, createdAt])
+  @@index([canvasId, createdAt])
+  @@map("visualise_videos")
+}
+
+enum AiFeature {
+  decorate
+  cleanup
+  scan
+  tour
+  visualise
+  unknown
+}
+
+enum AiUsageStatus {
+  pending
+  success
+  error
+  rejected
+  timeout
+  invalid_output
+}
+
+/// Where a row's `costUsd` came from: our own estimate from the price list,
+/// Mesh's confirmed figure, or the estimate kept for good because Mesh never
+/// had a record to confirm it against.
+enum AiCostSource {
+  estimate
+  mesh
+  estimate_final
+}
+
+model AiUsageEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  /// Mesh's `X-Request-Id`; null when the request never left us.
+  requestId   String?   @unique
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId String?  @db.Uuid
+  /// SetNull rather than Cascade: a deleted project's spend still happened.
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  /// The browser tab's id (`X-Session-Id`), for "AI this session" in the studio.
+  sessionId String?
+
+  feature AiFeature
+  /// Which call within the feature: "plan", "plan-fallback", "cleanup", "preset"…
+  purpose String
+
+  modelRequested String
+  /// What actually answered, from the response; null until it does.
+  model          String?
+  provider       String?
+  stream         Boolean @default(false)
+
+  attemptNo         Int      @default(1)
+  isRetry           Boolean  @default(false)
+  fallbackTriggered Boolean?
+
+  promptTokens     Int?
+  completionTokens Int?
+  totalTokens      Int?
+  cachedTokens     Int?
+  imageTokens      Int?
+  reasoningTokens  Int?
+  imagesGenerated  Int?
+
+  costUsd          Decimal?     @db.Decimal(12, 8)
+  platformFeeUsd   Decimal?     @db.Decimal(12, 8)
+  estimatedCostUsd Decimal?     @db.Decimal(12, 8)
+  costSource       AiCostSource @default(estimate)
+  /// `{ promptUsdPer1m, completionUsdPer1m }` as priced at call time, so an
+  /// estimate can be explained after the price list moves.
+  pricingSnapshot  Json?
+
+  /// Our own wall clock around the call; the rest are Mesh's figures.
+  latencyMs         Int?
+  providerLatencyMs Int?
+  platformLatencyMs Int?
+  ttftMs            Int?
+  tokensPerSecond   Float?
+
+  status        AiUsageStatus @default(pending)
+  httpStatus    Int?
+  errorCode     String?
+  errorCategory String?
+  /// Truncated to 500 characters.
+  errorMessage  String?
+  failureStage  String?
+
+  requestBytes  Int?
+  responseBytes Int?
+  imageCount    Int   @default(0)
+  tags          Json?
+
+  /// How many times the enricher has asked Mesh about this row.
+  enrichAttempts Int @default(0)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, feature, createdAt])
+  @@index([projectId, createdAt])
+  @@index([status, createdAt])
+  @@index([sessionId])
+  @@index([costSource, completedAt])
+  @@map("ai_usage_events")
+}
+
+/// One row per user, UTC day, feature and model, kept current as events
+/// finish, so the dashboard's summaries and charts never scan the events.
+model AiUsageDaily {
+  id      String    @id @default(uuid()) @db.Uuid
+  userId  String    @db.Uuid
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// UTC calendar day.
+  day     DateTime  @db.Date
+  feature AiFeature
+  model   String
+
+  requests  Int @default(0)
+  succeeded Int @default(0)
+  failed    Int @default(0)
+
+  promptTokens     Int @default(0)
+  completionTokens Int @default(0)
+  totalTokens      Int @default(0)
+  imageTokens      Int @default(0)
+
+  costUsd          Decimal @default(0) @db.Decimal(14, 8)
+  platformFeeUsd   Decimal @default(0) @db.Decimal(14, 8)
+  estimatedCostUsd Decimal @default(0) @db.Decimal(14, 8)
+
+  latencySumMs BigInt @default(0)
+  latencyMaxMs Int    @default(0)
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, day, feature, model])
+  @@index([userId, day])
+  @@map("ai_usage_daily")
+}

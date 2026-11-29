@@ -1,0 +1,357 @@
+@import 'tailwindcss';
+
+/* Design tokens for the workspace chrome. */
+@theme {
+  --color-ink-950: #0d1014;
+  --color-ink-900: #12161c;
+  --color-ink-850: #171c24;
+  --color-ink-800: #1d232c;
+  --color-ink-700: #2a323e;
+  --color-ink-600: #3a4553;
+  --color-accent: #e0b64a;
+
+  /*
+    A serif for the brand voice — the product name, the hero line, page titles.
+    System faces rather than a webfont, so nothing is fetched and the app stays
+    offline; on Apple hardware this resolves to Iowan Old Style, elsewhere to
+    Palatino or Georgia, all of which carry a wedding register the UI sans
+    cannot. Everything operational stays in the sans.
+  */
+  --font-display:
+    'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L',
+    Georgia, 'Times New Roman', serif;
+
+  /*
+    Two easings for the whole app.
+
+    `soft` decelerates hard and never overshoots — right for anything carrying
+    content, where a bounce would make text wobble. `spring` overshoots a
+    little, and is kept for small chrome that should feel physical: a press, a
+    toggle, a chevron.
+  */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+
+  /*
+    The strip a phone reserves below the app for its home indicator. As a
+    spacing token it reads as `pb-safe-b` wherever something sits on the very
+    bottom edge, and is 0 on every device that has no such strip.
+  */
+  --spacing-safe-b: env(safe-area-inset-bottom, 0px);
+
+  /*
+    The height of the studio's bottom switch, home indicator included, so the
+    library scrolling behind it can end above it rather than under it.
+  */
+  --spacing-switch: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+/*
+  The app fills the viewport; the canvas sizes itself from its flex parent.
+
+  `dvh` rather than `vh` because a mobile browser's `vh` is the tallest the
+  viewport ever gets — with the address bar collapsed — so a full-height app
+  measured in `vh` hides its own bottom edge behind the bar until the user
+  scrolls. `vh` stays as the line above for anything that does not know `dvh`.
+*/
+html,
+body,
+#root {
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+}
+
+body {
+  background: var(--color-ink-950);
+  color: #e8ecf1;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+canvas {
+  display: block;
+  /* Stops the browser hijacking drag gestures meant for orbiting. */
+  touch-action: none;
+}
+
+/*
+  Range inputs need explicit styling to read as controls on a dark surface:
+  Tailwind's preflight strips the native appearance but supplies no replacement.
+*/
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-ink-700);
+  outline: none;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-spring);
+}
+
+input[type='range']:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-accent);
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- motion -- */
+
+/*
+  One vocabulary of entrances, used everywhere.
+
+  Kept as CSS rather than a JS animation library because every one of these is
+  a fire-once entrance on mount: the platform does that natively, with no
+  runtime, no re-render, and no bundle. Anything needing an *exit* animation
+  would be worth a library; nothing here does.
+*/
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+/* The travelling highlight on a loading placeholder. */
+@keyframes shimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+/* A slow drift for the decorative gradient behind the sign-in panel. */
+@keyframes drift {
+  50% {
+    transform: translate3d(2%, -3%, 0) scale(1.12);
+  }
+}
+
+/*
+  A line drawing itself, for the plan traced behind the sign-in form.
+
+  The length is set per path as a dash that covers it, and this walks the dash
+  off the end. Once, not on a loop: it is a page arriving, not a decoration
+  asking to be watched.
+*/
+@keyframes trace {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Candlelight behind the sign-in form: a slow breath, never a flicker. */
+@keyframes candle {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* The unsaved-changes dot: a soft breath, not a blink. */
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+}
+
+.anim-rise {
+  animation: rise 420ms var(--ease-soft) both;
+}
+
+.anim-fade {
+  animation: fade 300ms var(--ease-soft) both;
+}
+
+.anim-pop {
+  animation: pop 260ms var(--ease-spring) both;
+}
+
+.anim-slide-in-left {
+  animation: slide-in-left 360ms var(--ease-soft) both;
+}
+
+.anim-breathe {
+  animation: breathe 2s ease-in-out infinite;
+}
+
+/*
+  The bar along the top of the content while a page is on its way.
+
+  It never completes on its own: it eases towards nine tenths and waits there,
+  because the only honest thing a progress bar for an unknown download can say
+  is "still going". Arriving removes it, which reads as the finish.
+*/
+@keyframes route-progress {
+  0% {
+    transform: scaleX(0.02);
+  }
+  60% {
+    transform: scaleX(0.6);
+  }
+  100% {
+    transform: scaleX(0.9);
+  }
+}
+
+/*
+  A band of light sweeping down the venue photo while the stylist reads it:
+  the picture is being looked at, not waited on. Stilled by the reduced-motion
+  rule with everything else.
+*/
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+.scan-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 0%, rgba(240, 180, 41, 0.18) 48%, rgba(240, 180, 41, 0.3) 50%, rgba(240, 180, 41, 0.18) 52%, transparent 100%);
+  animation: scan 2.4s ease-in-out infinite;
+}
+
+.anim-route-progress {
+  transform-origin: left;
+  animation: route-progress 2.4s var(--ease-soft) forwards;
+}
+
+/*
+  The tour button's idle ring: a halo that swells out of the button and fades,
+  so the eye finds the control without anything in the header moving. On a
+  pseudo-element, so the button never changes size and the row cannot reflow.
+  Stilled along with everything else by the reduced-motion rule below.
+*/
+@keyframes halo {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.anim-halo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid currentColor;
+  animation: halo 2.6s var(--ease-soft) infinite;
+  pointer-events: none;
+}
+
+/*
+  Staggered entrance for a list or grid.
+
+  The delay is read from `--i`, set per child, so a grid of cards arrives as a
+  sweep rather than all at once. Capped at 10 steps: past roughly 400ms the
+  wait stops reading as choreography and starts reading as lag.
+*/
+.anim-stagger {
+  animation-delay: calc(min(var(--i, 0), 10) * 40ms);
+}
+
+/* A placeholder that looks like it is loading rather than broken. */
+.skeleton {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-ink-850) 40%,
+    var(--color-ink-800) 50%,
+    var(--color-ink-850) 60%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/*
+  Expand/collapse without measuring anything.
+
+  `grid-template-rows: 0fr -> 1fr` animates a panel to its natural height, which
+  `height: auto` cannot do. The child needs `min-height: 0` and `overflow:
+  hidden` or its content refuses to be clipped on the way.
+*/
+.collapsible {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms var(--ease-soft);
+}
+
+.collapsible[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.collapsible > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------- reduced motion -- */
+
+/*
+  One blanket opt-out. Everything above is decorative, so honouring the setting
+  is a matter of switching it off rather than designing a second scheme.
+
+  Spinners are the deliberate exception: they report that work is in progress,
+  and a frozen spinner reads as a hung app rather than as a calmer one.
+*/
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-spin {
+    animation: spin 1s linear infinite !important;
+  }
+}

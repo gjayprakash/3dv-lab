@@ -1,0 +1,28 @@
+# Local Postgres for development.
+#
+# A named volume rather than a bind mount: the data survives `docker compose
+# down` but never lands in the repo, and it is wiped deliberately with
+# `docker compose down -v`.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: venue-studio-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: venue
+      POSTGRES_PASSWORD: venue
+      POSTGRES_DB: venue_studio
+    ports:
+      # 5433 on the host: 5432 is often taken by an existing local Postgres,
+      # and a port clash here is a confusing failure to debug.
+      - '5433:5432'
+    volumes:
+      - venue-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U venue -d venue_studio']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  venue-db-data:
