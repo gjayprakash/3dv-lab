@@ -22,6 +22,9 @@ COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
+# onnxruntime-node's install script fetches CUDA binaries on Linux x64; the
+# release asset is gone (404) and the API runs on CPU, so skip it.
+ENV npm_config_onnxruntime_node_install_cuda=skip
 RUN npm ci --include-workspace-root -w @venue/shared -w @venue/api
 
 COPY packages/shared packages/shared
